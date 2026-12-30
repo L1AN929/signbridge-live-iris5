@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SignBridge Live — Bidirectional ASL Workstation (IRIS 5)</title>
+<style>
+  :root{--bg:#091319;--card:#10212b;--card2:#152c39;--line:#224152;--ink:#eaf6f8;--mut:#8db2c2;--teal:#2dd4bf;--amber:#f59e0b;--coral:#fb7185;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,sans-serif;width:1920px;height:1080px;overflow:hidden;padding:28px 34px;display:flex;flex-direction:column;gap:18px;}
+  .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px;}
+  .brand h1{font-size:28px;font-weight:800;letter-spacing:-0.4px;color:#fff;}
+  .brand p{color:var(--mut);font-size:14px;margin-top:2px;}
+  .badges{display:flex;gap:10px;align-items:center;}
+  .pill{background:var(--card2);border:1px solid var(--line);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--teal);}
+  .pill.warn{color:var(--amber);}
+  .grid{display:grid;grid-template-columns:1.15fr 1fr 0.9fr;gap:18px;flex:1;min-height:0;}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-height:0;}
+  .ptitle{font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--teal);display:flex;justify-content:space-between;}
+  .stage{background:radial-gradient(circle at 50% 35%, #193b4d 0%, #0b1922 78%);border:1px solid var(--line);border-radius:12px;height:360px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+  .stage-tag{position:absolute;top:12px;left:14px;background:rgba(9,19,25,.82);border:1px solid var(--teal);color:var(--teal);font-size:12px;font-weight:700;padding:4px 10px;border-radius:8px;}
+  .stage-lat{position:absolute;top:12px;right:14px;background:rgba(9,19,25,.82);border:1px solid var(--line);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:8px;}
+  .gloss-bar{background:#0b171f;border:1px solid var(--line);border-radius:10px;padding:12px 14px;}
+  .gloss-lbl{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+  .gloss-chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{background:#163847;border:1px solid #2a5f76;color:#d6f5f0;padding:5px 10px;border-radius:7px;font-weight:700;font-size:13px;}
+  .chip.active{background:var(--teal);color:#062124;border-color:var(--teal);}
+  .seg-list{display:flex;flex-direction:column;gap:10px;overflow:hidden;flex:1;}
+  .seg{background:var(--card2);border-left:4px solid var(--teal);border-radius:10px;padding:12px 14px;}
+  .seg-head{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:4px;font-weight:700;}
+  .seg-txt{font-size:16px;color:#fff;font-weight:600;line-height:1.45;}
+  .seg-gl{font-size:12px;color:var(--teal);margin-top:4px;font-family:Consolas,monospace;}
+  .router-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .mcard{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;}
+  .mcard.sel{border-color:var(--teal);background:#123442;}
+  .mcard h4{font-size:14px;color:#fff;font-family:Consolas,monospace;}
+  .mcard .ms{font-size:12px;color:var(--amber);font-weight:700;margin:2px 0;}
+  .mcard p{font-size:12px;color:var(--mut);}
+  .ep-list{display:flex;flex-direction:column;gap:8px;}
+  .ep{background:#0b171f;border:1px solid var(--line);border-radius:9px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;font-family:Consolas,monospace;font-size:12.5px;}
+  .ep b{color:var(--teal);}
+  .ep span{color:var(--mut);font-family:"Segoe UI",sans-serif;font-size:12px;}
+  .reply-box{background:#0b171f;border:1px solid var(--line);border-radius:10px;padding:13px 14px;flex:1;display:flex;flex-direction:column;gap:10px;}
+  .reply-txt{font-size:15px;color:#fff;font-weight:600;line-height:1.5;}
+  .srt-pre{background:#071016;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:Consolas,monospace;font-size:11.5px;color:#a5d8e6;white-space:pre-wrap;line-height:1.45;flex:1;}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .kpi{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+  .kpi .v{font-size:22px;font-weight:800;color:#fff;}
+  .kpi .l{font-size:11.5px;color:var(--mut);}
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">
+      <h1>SignBridge Live · Bidirectional ASL Accessibility Workstation</h1>
+      <p>Sign-Speak API v1 (https://api.sign-speak.com/v1) · Dynamic IRIS 5 Model Tier Routing · Zero-Key Privacy Proxy</p>
+    </div>
+    <div class="badges">
+      <div class="pill" id="modeBadge">ACTIVE TIER: iris.5.gaze (Clinical)</div>
+      <div class="pill warn" id="scenBadge">SCENARIO: HEALTHCARE INTAKE</div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v" id="kpiLat">480 ms</div><div class="l">Target Frame-to-Caption Latency</div></div>
+    <div class="kpi"><div class="v" id="kpiConf">96.7%</div><div class="l">Mean Gloss-to-Text Confidence</div></div>
+    <div class="kpi"><div class="v">6 / 6</div><div class="l">Sign-Speak v1 Endpoints Wired</div></div>
+    <div class="kpi"><div class="v">0 Keys</div><div class="l">Hardcoded Secrets (Strict Env Proxy)</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="ptitle"><span>ASL Sign Input &amp; Kinematic Pose Overlay</span><span>POST /sign/translations · WebRTC /realtime/calls</span></div>
+      <div class="stage">
+        <div class="stage-tag">WEBRTC LIVE SIGN STREAM · 30 FPS</div>
+        <div class="stage-lat" id="stageModel">MODEL: iris.5.gaze</div>
+        <svg viewBox="0 0 640 340" width="620" height="330">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2dd4bf"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
+          </defs>
+          <!-- Subtle coordinate grid -->
+          <g stroke="#1d4457" stroke-width="1" opacity="0.45">
+            <line x1="40" y1="60" x2="600" y2="60"/><line x1="40" y1="140" x2="600" y2="140"/><line x1="40" y1="220" x2="600" y2="220"/><line x1="40" y1="300" x2="600" y2="300"/>
+            <line x1="160" y1="20" x2="160" y2="320"/><line x1="320" y1="20" x2="320" y2="320"/><line x1="480" y1="20" x2="480" y2="320"/>
+          </g>
+          <!-- Stylized signer upper-body wireframe + hand keypoint arcs -->
+          <circle cx="320" cy="92" r="34" fill="none" stroke="url(#g1)" stroke-width="3.2"/>
+          <path d="M250,175 Q320,142 390,175 L412,292 L228,292 Z" fill="rgba(45,212,191,0.09)" stroke="#2dd4bf" stroke-width="2.6"/>
+          <!-- Arms and active signing trajectories -->
+          <path d="M252,178 L195,222 L245,196" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+          <path d="M388,178 L442,148 L398,128" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+          <path d="M225,215 C255,155 375,112 435,138" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-dasharray="6 5"/>
+          <!-- Hand keypoint clusters -->
+          <g fill="#2dd4bf">
+            <circle cx="245" cy="196" r="7"/><circle cx="235" cy="184" r="3.5"/><circle cx="249" cy="181" r="3.5"/><circle cx="258" cy="188" r="3.5"/>
+          </g>
+          <g fill="#f59e0b">
+            <circle cx="398" cy="128" r="7"/><circle cx="388" cy="115" r="3.5"/><circle cx="402" cy="112" r="3.5"/><circle cx="412" cy="121" r="3.5"/>
+          </g>
+          <!-- Keypoint callouts -->
+          <rect x="448" y="96" width="154" height="52" rx="8" fill="#09161e" stroke="#f59e0b" stroke-width="1.2"/>
+          <text x="460" y="117" fill="#f59e0b" font-size="11.5" font-weight="700" font-family="Consolas">HAND_R · 21 KPTS</text>
+          <text x="460" y="136" fill="#eaf6f8" font-size="11" font-family="Consolas">VELOCITY: 1.42 m/s</text>
+          <rect x="38" y="218" width="166" height="52" rx="8" fill="#09161e" stroke="#2dd4bf" stroke-width="1.2"/>
+          <text x="50" y="239" fill="#2dd4bf" font-size="11.5" font-weight="700" font-family="Consolas">NON-MANUAL CUES</text>
+          <text x="50" y="258" fill="#eaf6f8" font-size="11" font-family="Consolas">BROW RAISE · QUESTION</text>
+        </svg>
+      </div>
+      <div class="gloss-bar">
+        <div class="gloss-lbl">Live Recognized ASL Gloss Sequence</div>
+        <div class="gloss-chips" id="glossChips"></div>
+      </div>
+      <div class="router-grid" id="modelGrid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle"><span>Timed English Transcript &amp; Confidence</span><span>CLINICAL / LECTURE / KIOSK</span></div>
+      <div class="seg-list" id="segList"></div>
+      <div class="reply-box">
+        <div class="ptitle"><span>Reverse Hearing-to-ASL Avatar Queue</span><span>POST /sign/generations</span></div>
+        <div class="reply-txt" id="replyTxt">"Thank you Maya. I have marked penicillin allergy in red on your chart and notified Dr. Chen for your left wrist check."</div>
+        <div class="gloss-chips" id="replyGloss"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle"><span>Sign-Speak v1 API Contract</span><span>VERBATIM ENDPOINTS</span></div>
+      <div class="ep-list">
+        <div class="ep"><b>POST /sign/translations</b><span>Video → Text/SRT</span></div>
+        <div class="ep"><b>POST /sign/generations</b><span>Text → Avatar Video</span></div>
+        <div class="ep"><b>POST /audio/transcriptions</b><span>Speech → Captions</span></div>
+        <div class="ep"><b>POST /audio/speech</b><span>Text → MP3 Voice</span></div>
+        <div class="ep"><b>POST /realtime/calls</b><span>WebRTC Live Sign</span></div>
+        <div class="ep"><b>GET /models</b><span>IRIS 5 Snapshots</span></div>
+      </div>
+      <div class="ptitle" style="margin-top:4px;"><span>Ready-to-Export SRT / VTT Caption File</span><span>RFC / W3C VALID</span></div>
+      <pre class="srt-pre" id="srtBox"></pre>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {
+      clinic: {
+        badge: "SCENARIO: HEALTHCARE INTAKE", model: "iris.5.gaze", lat: "1,350 ms", conf: "96.7%",
+        reply: "Thank you Maya. I have flagged penicillin allergy in red on your intake chart and notified Dr. Chen for your left wrist exam.",
+        replyGloss: ["THANK-YOU", "MAYA", "PENICILLIN", "ALLERGY", "CHART", "RED-FLAG", "DR-CHEN", "NOTIFIED", "WRIST", "EXAM"],
+        segs: [
+          {s:"00:00.0", e:"00:03.4", c:"97%", g:"HELLO MY NAME MAYA APPOINTMENT 2PM", t:"Hello, my name is Maya and I have a 2:00 PM clinic appointment."},
+          {s:"00:03.4", e:"00:07.1", c:"95%", g:"LEFT WRIST PAIN THREE DAYS NO FEVER", t:"My left wrist has been aching for three days, with no fever."},
+          {s:"00:07.1", e:"00:11.2", c:"98%", g:"ALLERGY PENICILLIN NEED INTERPRETER CHECK", t:"I am allergic to penicillin; please confirm that is noted on my chart."}
+        ]
+      },
+      lecture: {
+        badge: "SCENARIO: UNIVERSITY CS LECTURE", model: "iris.5.view", lat: "820 ms", conf: "95.0%",
+        reply: "Great question—because every merge level processes n elements across log n levels, total work stays strictly O(n log n).",
+        replyGloss: ["GOOD", "QUESTION", "EACH-LEVEL", "MERGE", "N-ITEMS", "LOG-N", "DEPTH", "TOTAL", "O-N-LOG-N"],
+        segs: [
+          {s:"00:00.0", e:"00:04.2", c:"96%", g:"QUESTION ALGORITHM COMPLEXITY O N LOG N", t:"Quick question: does this divide-and-conquer step stay O(n log n) in the worst case?"},
+          {s:"00:04.2", e:"00:08.8", c:"94%", g:"CAN YOU SHOW RECURSION TREE SLIDE AGAIN", t:"Could you keep the recursion tree diagram up for one more minute?"}
+        ]
+      },
+      kiosk: {
+        badge: "SCENARIO: AIRPORT EMERGENCY KIOSK", model: "iris.5.glimpse", lat: "240 ms", conf: "97.5%",
+        reply: "Your flight moved to Gate C08. An accessible electric shuttle cart is dispatched and arrives here in three minutes.",
+        replyGloss: ["FLIGHT", "NEW-GATE", "C-0-8", "SHUTTLE", "DISPATCHED", "ARRIVE", "3-MINUTES"],
+        segs: [
+          {s:"00:00.0", e:"00:03.1", c:"97%", g:"GATE B14 FLIGHT DELAY WHERE NEW GATE", t:"Gate B14 shows a delay—which gate should I walk to now?"},
+          {s:"00:03.1", e:"00:06.4", c:"98%", g:"NEED ACCESSIBLE SHUTTLE CART THANK YOU", t:"Could you request an accessible terminal shuttle? Thank you."}
+        ]
+      }
+    };
+    const MODELS = [
+      {id:"iris.5.glimpse", ms:"240 ms", desc:"Sub-second kiosk triage"},
+      {id:"iris.5.glance",  ms:"480 ms", desc:"Interactive live reception"},
+      {id:"iris.5.view",    ms:"820 ms", desc:"Classroom lecture context"},
+      {id:"iris.5.gaze",    ms:"1,350 ms", desc:"Clinical transcript + SRT"}
+    ];
+    const params = new URLSearchParams(location.search);
+    const key = params.get("scene") || "clinic";
+    const d = DATA[key] || DATA.clinic;
+    document.getElementById("modeBadge").textContent = "ACTIVE TIER: " + d.model;
+    document.getElementById("scenBadge").textContent = d.badge;
+    document.getElementById("stageModel").textContent = "MODEL: " + d.model;
+    document.getElementById("kpiLat").textContent = d.lat;
+    document.getElementById("kpiConf").textContent = d.conf;
+    document.getElementById("replyTxt").textContent = '"' + d.reply + '"';
+
+    const allGloss = d.segs[d.segs.length-1].g.split(" ");
+    document.getElementById("glossChips").innerHTML = allGloss.map((w,i)=>`<span class="chip ${i===allGloss.length-1?'active':''}">${w}</span>`).join("");
+    document.getElementById("replyGloss").innerHTML = d.replyGloss.map(w=>`<span class="chip">${w}</span>`).join("");
+    document.getElementById("modelGrid").innerHTML = MODELS.map(m=>`<div class="mcard ${m.id===d.model?'sel':''}"><h4>${m.id}</h4><div class="ms">${m.ms}</div><p>${m.desc}</p></div>`).join("");
+    document.getElementById("segList").innerHTML = d.segs.map((s,i)=>`<div class="seg"><div class="seg-head"><span>SEGMENT #${i+1} · ${s.s} → ${s.e}</span><span>CONFIDENCE ${s.c}</span></div><div class="seg-txt">${s.t}</div><div class="seg-gl">GLOSS: ${s.g}</div></div>`).join("");
+    document.getElementById("srtBox").textContent = "WEBVTT\n\n" + d.segs.map(s=>`${s.s}00 --> ${s.e}00\n${s.t}`).join("\n\n");
+  </script>
+</body>
+</html>

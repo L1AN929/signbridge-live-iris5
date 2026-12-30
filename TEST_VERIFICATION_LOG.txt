@@ -1,0 +1,8 @@
+test_model_router (test_signbridge.TestSignBridge.test_model_router) ... ok
+test_srt_and_vtt_export (test_signbridge.TestSignBridge.test_srt_and_vtt_export) ... ok
+test_zero_hardcoded_key_sandbox (test_signbridge.TestSignBridge.test_zero_hardcoded_key_sandbox) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
